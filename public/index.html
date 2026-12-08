@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Order Online</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="hero">
+    <div class="wrap">
+      <h1 id="shopName">Coffee</h1>
+      <p id="tagline"></p>
+      <div class="meta"><span id="hours"></span><span id="address"></span></div>
+    </div>
+  </header>
+  <div class="banner" id="closedBanner" hidden>We're not taking online orders right now — please come and see us in store.</div>
+
+  <nav class="tabs" aria-label="Menu categories"><div class="wrap" id="tabs"></div></nav>
+
+  <main class="wrap" id="menu" aria-live="polite"><p class="muted" style="padding-top:28px">Loading menu…</p></main>
+
+  <button class="cart-fab" id="cartFab" hidden>
+    <span>View order</span><span class="count" id="cartCount">0</span><span class="price" id="cartTotal"></span>
+  </button>
+
+  <!-- Item options modal -->
+  <div class="overlay center" id="itemModal" hidden role="dialog" aria-modal="true" aria-labelledby="itemTitle">
+    <form class="panel" id="itemForm">
+      <div class="panel-head"><h2 id="itemTitle"></h2><button type="button" class="close" data-close aria-label="Close">×</button></div>
+      <p class="muted" id="itemDesc" style="margin:0"></p>
+      <div id="itemOptions" style="display:flex;flex-direction:column;gap:16px"></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px">
+        <div class="qty"><button type="button" id="qtyMinus" aria-label="Less">−</button><span id="qtyVal">1</span><button type="button" id="qtyPlus" aria-label="More">+</button></div>
+        <button class="btn" type="submit" id="addBtn">Add</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Cart & checkout drawer -->
+  <div class="overlay" id="cartDrawer" hidden role="dialog" aria-modal="true" aria-labelledby="cartTitle">
+    <div class="panel">
+      <div class="panel-head"><h2 id="cartTitle">Your order</h2><button type="button" class="close" data-close aria-label="Close">×</button></div>
+      <div id="cartLines"></div>
+      <div class="totals"><span>Total</span><span class="price" id="drawerTotal"></span></div>
+      <form id="checkoutForm" style="display:flex;flex-direction:column;gap:12px" novalidate>
+        <label class="field">Your name <input name="name" autocomplete="name" required maxlength="60"></label>
+        <label class="field">Phone number <input name="phone" type="tel" autocomplete="tel" required maxlength="30"></label>
+        <label class="field">Pick-up time <select name="pickup" id="pickupSelect"></select></label>
+        <label class="field">Notes (optional)<textarea name="notes" maxlength="300" placeholder="Allergies, extra hot, etc."></textarea></label>
+        <div class="error" id="checkoutError" role="alert"></div>
+        <button class="btn block" type="submit" id="placeBtn">Place order</button>
+        <p class="note">Pay when you pick up — cash or card.</p>
+      </form>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

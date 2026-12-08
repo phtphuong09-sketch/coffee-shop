@@ -1,0 +1,89 @@
+{
+  "shop": {
+    "name": "Little Cup Coffee",
+    "tagline": "Freshly roasted, ready when you are.",
+    "currency": "$",
+    "address": "12 Example Street",
+    "hours": "Mon–Fri 7:00–15:00 · Sat–Sun 8:00–14:00",
+    "prepMinutes": 10
+  },
+  "optionGroups": {
+    "size": {
+      "name": "Size",
+      "type": "single",
+      "required": true,
+      "choices": [
+        { "id": "s", "name": "Small (8oz)", "price": 0 },
+        { "id": "m", "name": "Medium (12oz)", "price": 0.5 },
+        { "id": "l", "name": "Large (16oz)", "price": 1.0 }
+      ]
+    },
+    "milk": {
+      "name": "Milk",
+      "type": "single",
+      "required": true,
+      "choices": [
+        { "id": "whole", "name": "Whole milk", "price": 0 },
+        { "id": "skim", "name": "Skim milk", "price": 0 },
+        { "id": "oat", "name": "Oat milk", "price": 0.6 },
+        { "id": "almond", "name": "Almond milk", "price": 0.6 },
+        { "id": "soy", "name": "Soy milk", "price": 0.5 }
+      ]
+    },
+    "extras": {
+      "name": "Extras",
+      "type": "multi",
+      "required": false,
+      "choices": [
+        { "id": "shot", "name": "Extra shot", "price": 0.8 },
+        { "id": "vanilla", "name": "Vanilla syrup", "price": 0.5 },
+        { "id": "caramel", "name": "Caramel syrup", "price": 0.5 },
+        { "id": "hazelnut", "name": "Hazelnut syrup", "price": 0.5 }
+      ]
+    },
+    "temp": {
+      "name": "Served",
+      "type": "single",
+      "required": true,
+      "choices": [
+        { "id": "hot", "name": "Hot", "price": 0 },
+        { "id": "iced", "name": "Iced", "price": 0.3 }
+      ]
+    }
+  },
+  "categories": [
+    {
+      "id": "coffee",
+      "name": "Coffee",
+      "items": [
+        { "id": "espresso", "name": "Espresso", "description": "A double shot of our house blend.", "price": 3.0, "options": ["extras"] },
+        { "id": "americano", "name": "Americano", "description": "Espresso topped with hot water.", "price": 3.5, "options": ["size", "temp", "extras"] },
+        { "id": "flatwhite", "name": "Flat White", "description": "Velvety microfoam over a double ristretto.", "price": 4.2, "options": ["milk", "extras"] },
+        { "id": "latte", "name": "Latte", "description": "Espresso with steamed milk and a light foam.", "price": 4.5, "options": ["size", "temp", "milk", "extras"] },
+        { "id": "cappuccino", "name": "Cappuccino", "description": "Equal parts espresso, milk and foam.", "price": 4.5, "options": ["size", "milk", "extras"] },
+        { "id": "mocha", "name": "Mocha", "description": "Latte with rich dark chocolate.", "price": 5.0, "options": ["size", "temp", "milk", "extras"] },
+        { "id": "coldbrew", "name": "Cold Brew", "description": "Steeped for 18 hours, smooth and bold.", "price": 4.8, "options": ["size", "extras"] }
+      ]
+    },
+    {
+      "id": "other",
+      "name": "Not Coffee",
+      "items": [
+        { "id": "chai", "name": "Chai Latte", "description": "Spiced black tea with steamed milk.", "price": 4.5, "options": ["size", "temp", "milk"] },
+        { "id": "matcha", "name": "Matcha Latte", "description": "Ceremonial-grade matcha.", "price": 5.0, "options": ["size", "temp", "milk"] },
+        { "id": "hotchoc", "name": "Hot Chocolate", "description": "Made with real chocolate.", "price": 4.0, "options": ["size", "milk"] },
+        { "id": "tea", "name": "Pot of Tea", "description": "English breakfast, earl grey or peppermint — tell us in the notes.", "price": 3.2, "options": [] }
+      ]
+    },
+    {
+      "id": "food",
+      "name": "Food",
+      "items": [
+        { "id": "croissant", "name": "Butter Croissant", "description": "Baked fresh every morning.", "price": 3.5, "options": [] },
+        { "id": "banana", "name": "Banana Bread", "description": "Toasted, with butter.", "price": 4.0, "options": [] },
+        { "id": "muffin", "name": "Blueberry Muffin", "description": "Bursting with blueberries.", "price": 3.8, "options": [] },
+        { "id": "toastie", "name": "Ham & Cheese Toastie", "description": "On sourdough.", "price": 7.5, "options": [] }
+      ]
+    }
+  ]
+}

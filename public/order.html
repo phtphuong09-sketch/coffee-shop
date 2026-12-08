@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your order</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="wrap">
+    <div class="status-card" id="card"><p class="muted">Loading your order…</p></div>
+    <p class="note"><a href="/">← Back to menu</a></p>
+  </main>
+<script>
+(() => {
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const id = new URLSearchParams(location.search).get('id');
+  const card = document.getElementById('card');
+  const STEPS = [['new', 'Received'], ['preparing', 'Preparing'], ['ready', 'Ready'], ['collected', 'Collected']];
+  const MSG = {
+    new: 'Thanks! We\'ve got your order.',
+    preparing: 'We\'re making your order now.',
+    ready: '🎉 Your order is ready — come and grab it!',
+    collected: 'Enjoy! See you next time.',
+    cancelled: 'This order was cancelled. Please contact the shop if this is unexpected.',
+  };
+  let cur = '$', last = null;
+  fetch('/api/menu').then((r) => r.json()).then((m) => { cur = m.shop.currency || '$'; document.title = 'Your order — ' + m.shop.name; }).catch(() => {});
+
+  async function poll() {
+    if (!id) { card.innerHTML = '<p class="error">No order specified.</p>'; return; }
+    try {
+      const r = await fetch('/api/orders/' + encodeURIComponent(id));
+      if (!r.ok) { card.innerHTML = '<p class="error">We couldn\'t find that order.</p>'; return; }
+      const o = await r.json();
+      if (last && last !== o.status && o.status === 'ready' && navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      last = o.status;
+      const idx = STEPS.findIndex((s) => s[0] === o.status);
+      card.innerHTML = `
+        <p class="muted" style="margin:0">Order number</p>
+        <div class="big-number">#${o.number}</div>
+        <h2 style="font-size:1.3rem">${MSG[o.status] || ''}</h2>
+        ${o.status === 'cancelled' ? '' : `<div class="steps">${STEPS.map((s, i) => `<div class="${i <= idx ? 'done' : ''}">${s[1]}</div>`).join('')}</div>`}
+        <p class="muted">Name: <strong>${esc(o.name)}</strong> · Pick-up: <strong>${esc(o.pickup)}</strong></p>
+        ${o.items.map((l) => `<div class="line"><div><strong>${l.qty} × ${esc(l.name)}</strong><div class="opts">${esc(l.options.join(', '))}</div></div><div class="price">${cur}${l.lineTotal.toFixed(2)}</div></div>`).join('')}
+        <div class="totals" style="margin-top:12px"><span>Total — pay at pick-up</span><span class="price">${cur}${o.total.toFixed(2)}</span></div>
+        <p class="note" style="margin-top:16px">This page updates automatically. Bookmark it to check back.</p>`;
+      if (!['collected', 'cancelled'].includes(o.status)) setTimeout(poll, 8000);
+    } catch { setTimeout(poll, 15000); }
+  }
+  poll();
+})();
+</script>
+</body>
+</html>
