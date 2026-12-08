@@ -34,8 +34,18 @@
 
   // ---------- menu ----------
   async function load() {
-    const res = await fetch('/api/menu');
+    const res = await fetch('menu.json', { cache: 'no-cache' });
     MENU = await res.json();
+    MENU.soldOut = []; MENU.acceptingOrders = true;
+    try {
+      const state = await shopApi('state');
+      MENU.soldOut = state.soldOut || []; MENU.acceptingOrders = state.acceptingOrders;
+    } catch (e) {
+      MENU.acceptingOrders = false;
+      $('#closedText').textContent = e.message === 'NOT_SET_UP'
+        ? 'Online ordering is not set up yet (the shop owner needs to add the order link in config.js).'
+        : 'Online ordering is unavailable right now — please try again soon or order in store.';
+    }
     CUR = MENU.shop.currency || '$';
     document.title = `${MENU.shop.name} — Order Online`;
     $('#shopName').textContent = MENU.shop.name;
@@ -167,15 +177,12 @@
     if (!/^[0-9+()\-.\s]{6,30}$/.test(data.phone)) { err.textContent = 'Please enter a valid phone number.'; form.phone.focus(); return; }
     const btn = $('#placeBtn'); btn.disabled = true; btn.textContent = 'Placing order…';
     try {
-      const res = await fetch('/api/orders', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...data, items: cart.map((l) => ({ itemId: l.itemId, options: l.options, qty: l.qty })) }),
+      const out = await shopApi('placeOrder', {
+        order: { ...data, items: cart.map((l) => ({ itemId: l.itemId, options: l.options, qty: l.qty })) },
       });
-      const out = await res.json();
-      if (!res.ok) throw new Error(out.error || 'Something went wrong.');
       localStorage.setItem('me', JSON.stringify({ name: data.name, phone: data.phone }));
       cart = []; saveCart();
-      location.href = '/order?id=' + encodeURIComponent(out.id);
+      location.href = 'order.html?id=' + encodeURIComponent(out.id);
     } catch (ex) {
       err.textContent = ex.message; renderCart();
     }

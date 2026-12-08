@@ -1,83 +1,85 @@
 # Coffee shop ordering website
 
-A take-away coffee shop website with three parts:
+A take-away coffee shop website that runs for free on **GitHub Pages**, with orders saved into a **Google Sheet**.
 
 | Page | Who uses it | What it does |
 |---|---|---|
-| `/` | Customers | Menu, choice of size, milk, extras and so on, a cart, and checkout (name, phone, pick-up time, notes). |
-| `/order?id=…` | Customers | Shows the order number and live status (Received → Preparing → Ready → Collected). |
-| `/admin` | You | Password protected. New orders show up within 5 seconds with a chime. You can move orders through each status, see today's revenue, mark items sold out, and pause online orders. |
+| `index.html` | Customers | Menu, choice of size, milk, extras and so on, a cart, and checkout (name, phone, pick-up time, notes). |
+| `order.html` | Customers | Order number and live status (Received → Preparing → Ready → Collected). |
+| `admin.html` | You | Password protected. New orders appear with a chime. You can move orders through each status, see revenue, mark items sold out, and pause online ordering. |
 
-Customers **pay at pick-up**. There's no online payment yet (see "Next steps").
+Your website address: **https://phtphuong09-sketch.github.io/coffee-shop/**
+Your dashboard: **https://phtphuong09-sketch.github.io/coffee-shop/admin.html**
 
-## Run it on your computer
+Customers pay at pick-up.
 
-You need [Node.js](https://nodejs.org) 18 or newer. There's nothing else to install.
+---
 
-```bash
-cd coffee-shop
-ADMIN_PASSWORD=your-secret-password node server.js
-```
+## One-time setup (about 5 minutes)
 
-* Shop: http://localhost:3000
-* Owner dashboard: http://localhost:3000/admin. Username **owner**, password is whatever you set.
+### 1. Create the Google Sheet that receives orders
 
-On Windows PowerShell: `$env:ADMIN_PASSWORD="your-secret-password"; node server.js`
+1. Go to https://sheets.new to make a new Google Sheet. Name it e.g. **Coffee Orders**.
+2. In the menu click **Extensions → Apps Script**.
+3. Delete everything in the editor. Open [`google-apps-script/Code.gs`](google-apps-script/Code.gs)
+   from this repository, copy **all** of it, and paste it in.
+4. Near the top, change `'change-me'` to your own dashboard password, for example
+   `const ADMIN_PASSWORD = 'MyShop2026!';`. Then click the 💾 **Save** icon.
+5. Click **Deploy → New deployment**. Click the ⚙️ gear next to "Select type" and choose **Web app**.
+   - Execute as: **Me**
+   - Who has access: **Anyone**
 
-## Change the menu, prices and shop details
+   Click **Deploy**.
+6. Google asks you to **Authorize access**. Choose your account. If you see "Google hasn't verified this app",
+   click **Advanced → Go to (project name) (unsafe)** and then **Allow**. This is normal for your own script:
+   it only lets the script write to your sheet and read your menu.
+7. Copy the **Web app URL**. It looks like `https://script.google.com/macros/s/AKfy…/exec`.
 
-Edit **`menu.json`**. It reloads automatically, so you don't need to restart.
+### 2. Connect the website to the sheet
 
-* `shop`: name, tagline, address, opening hours, currency symbol, usual prep time.
-* `optionGroups`: choices like Size and Milk, each with an extra price (`0` = free).
-  `"type": "single"` means pick one, `"multi"` means pick any.
-* `categories` → `items`: each item has an `id` (unique, no spaces), `name`,
-  `description`, base `price`, and the list of option groups it offers.
+1. In this GitHub repository open **`config.js`** and click the ✏️ pencil (Edit).
+2. Paste your link between the quotes:
+   ```js
+   window.ORDERS_URL = 'https://script.google.com/macros/s/AKfy…/exec';
+   ```
+3. Click **Commit changes**. After about 1 minute the website is live with ordering turned on.
 
-## Where orders are stored
+### 3. Test it
 
-In `data/orders.json`, which is created automatically. Back this file up occasionally. Sold-out items and
-the "accepting orders" switch are kept in `data/settings.json`.
+Place a test order on the website. It appears in the Google Sheet's **Orders** tab and on
+your dashboard (`admin.html`, sign in with your password). On the dashboard, click **Turn on sound** so you hear new orders.
 
-## Put it online (from GitHub, with Render)
+---
 
-GitHub stores the code, but GitHub Pages can't run the order server. Render can run it straight from this repository:
+## Everyday use
 
-1. Sign up at https://render.com with your GitHub account.
-2. Click **New → Blueprint** and pick this `coffee-shop` repository. It reads `render.yaml`.
-3. When asked, type in an `ADMIN_PASSWORD`, then click **Apply**.
-4. After a minute or two you get a link like `https://coffee-shop-xxxx.onrender.com`. Share it with customers,
-   and open `…/admin` yourself.
+- Keep `admin.html` open on a tablet or laptop at the counter. It checks for new orders every 10 seconds.
+- Use **Start preparing → Mark ready → Collected** on each order. The customer's page updates by itself.
+- Untick **Accepting online orders** when you're closed or too busy.
+- **Mark items as sold out** when something runs out.
+- The Google Sheet keeps every order, so you can sort, filter or download it for your records.
 
-Every time you change something on GitHub (for example `menu.json`), Render updates the site automatically.
+## Changing the menu
 
-`render.yaml` uses Render's *Starter* plan (about $7/month) because it includes a disk that keeps
-your orders when the server restarts. To try it for free first, change `plan: starter` to `plan: free`
-and delete the `disk:` section. On the free plan, saved orders are wiped on every restart, and
-the site sleeps when idle, so the first visit after a quiet period takes about a minute to load.
+Edit **`menu.json`** on GitHub (✏️ pencil → change → **Commit changes**). The site updates in about a minute.
 
-## Other hosts
+- `shop`: name, tagline, address, opening hours, currency symbol, usual prep time.
+- `optionGroups`: choices like Size and Milk with their extra price (`0` = free).
+  `"single"` means pick one, `"multi"` means pick any.
+- `categories` → `items`: each item has an `id` (unique, no spaces), `name`, `description`, `price`,
+  and which option groups it offers.
 
-Any host that runs Node.js works. Things to set:
+Prices are checked by the Google script against `menu.json`, so customers can't change them.
+After a menu change it can take up to 5 minutes before the script sees the new prices.
 
-1. **Environment variable** `ADMIN_PASSWORD`: pick a strong one.
-2. **Persistent storage** for the `data/` folder, or orders are lost when the host restarts.
-   Set `DATA_DIR` to the path of the host's persistent disk.
-3. **HTTPS**: most hosts provide this automatically. It's needed so your password is sent securely.
+## If you change the Apps Script later
 
-Easy options: **Render** (Web Service + a Disk mounted at e.g. `/var/data`, `DATA_DIR=/var/data`),
-**Railway** (add a Volume), **Fly.io** (add a volume), or a small VPS.
-Start command: `node server.js`. The host's `PORT` variable is picked up automatically.
+After editing the script (for example a new password), click **Deploy → Manage deployments → ✏️ Edit →
+Version: New version → Deploy**. This keeps the same link, so you don't need to change `config.js`.
 
-## Tips for the shop
+## Good to know
 
-* Keep `/admin` open on a tablet or laptop behind the counter, and press **Turn on sound** once.
-* Tap a customer's phone number to call them if there's a problem.
-* Untick **Accepting online orders** when you're closed or too busy.
-
-## Next steps (not included yet)
-
-* Online card payment (for example Stripe Checkout)
-* SMS or email to the customer when their order is ready
-* Opening-hours check that stops orders when the shop is closed
-* Product photos
+- Everything is free: GitHub Pages hosts the website and Google hosts the sheet and script.
+- The repository is public, so anyone can see the code. That's fine: your password lives only inside your
+  Google Apps Script, and customer orders live only in your Google Sheet.
+- Google's free plan easily handles a small shop. Updates take a few seconds to show up, not instantly.

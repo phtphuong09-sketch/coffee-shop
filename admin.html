@@ -4,18 +4,27 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Orders — Owner dashboard</title>
-  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="admin-bar">
     <div class="wrap">
       <h1>☕ Orders</h1>
+      <button class="btn ghost" id="logout" style="color:#fff;border-color:rgba(255,255,255,.3);padding:6px 14px">Sign out</button>
       <label class="switch"><input type="checkbox" id="accepting"> Accepting online orders</label>
       <select id="range" aria-label="Date range" style="padding:6px 10px;border-radius:8px;border:0;color:#2b1a12;background:#fff">
         <option value="1">Today</option><option value="7">Last 7 days</option><option value="30">Last 30 days</option>
       </select>
     </div>
   </header>
+  <div class="overlay center" id="login" hidden>
+    <form class="panel" id="loginForm">
+      <h2>Owner sign in</h2>
+      <label class="field">Password <input type="password" name="pw" autocomplete="current-password" required></label>
+      <div class="error" id="loginError" role="alert"></div>
+      <button class="btn block" type="submit">Sign in</button>
+    </form>
+  </div>
   <main class="wrap" style="padding-bottom:40px">
     <div class="sound-hint" id="soundHint">
       <span>🔔 Click "Turn on sound" so you hear a chime when a new order arrives. Keep this page open.</span>
@@ -33,6 +42,8 @@
     <div class="filters" id="filters"></div>
     <div class="orders" id="orders"></div>
   </main>
-  <script src="/admin.js"></script>
+  <script src="config.js"></script>
+  <script src="api.js"></script>
+  <script src="admin.js"></script>
 </body>
 </html>

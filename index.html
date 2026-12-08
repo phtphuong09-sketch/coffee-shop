@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Order Online</title>
-  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header class="hero">
@@ -14,7 +14,7 @@
       <div class="meta"><span id="hours"></span><span id="address"></span></div>
     </div>
   </header>
-  <div class="banner" id="closedBanner" hidden>We're not taking online orders right now — please come and see us in store.</div>
+  <div class="banner" id="closedBanner" hidden><span id="closedText">We're not taking online orders right now — please come and see us in store.</span></div>
 
   <nav class="tabs" aria-label="Menu categories"><div class="wrap" id="tabs"></div></nav>
 
@@ -55,6 +55,8 @@
     </div>
   </div>
 
-  <script src="/app.js"></script>
+  <script src="config.js"></script>
+  <script src="api.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>

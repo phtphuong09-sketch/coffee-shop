@@ -43,16 +43,41 @@
   }
 
   // ---------- data ----------
-  async function api(path, opts = {}) {
-    const r = await fetch(path, { ...opts, headers: { 'Content-Type': 'application/json' } });
-    if (r.status === 401) { location.reload(); throw new Error('auth'); }
-    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Request failed');
-    return r.json();
-  }
-
-  async function refresh() {
+  let password = localStorage.getItem('adminPw') || '';
+  async function api(action, data) {
     try {
-      const data = await api('/api/admin/orders?days=' + $('#range').value);
+      return await shopApi(action, Object.assign({ password }, data || {}));
+    } catch (e) {
+      if (e.message === 'Wrong password') { askLogin('Wrong password — please try again.'); throw new Error('auth'); }
+      if (e.message === 'NOT_SET_UP') { askLogin('Ordering is not set up yet: paste your Apps Script link into config.js first (see README).'); throw new Error('auth'); }
+      throw e;
+    }
+  }
+  function askLogin(msg) {
+    localStorage.removeItem('adminPw'); password = '';
+    $('#loginError').textContent = msg || '';
+    $('#login').hidden = false;
+    $('#loginForm').pw.focus();
+  }
+  $('#loginForm').onsubmit = async (e) => {
+    e.preventDefault();
+    password = e.target.pw.value;
+    $('#loginError').textContent = 'Checking…';
+    try {
+      await shopApi('login', { password });
+      localStorage.setItem('adminPw', password);
+      $('#login').hidden = true; e.target.pw.value = '';
+      start();
+    } catch (ex) { $('#loginError').textContent = ex.message === 'NOT_SET_UP' ? 'Paste your Apps Script link into config.js first (see README).' : ex.message; }
+  };
+  $('#logout').onclick = () => askLogin('');
+
+  let busy = false;
+  async function refresh() {
+    if (!password || busy) return;
+    busy = true;
+    try {
+      const data = await api('adminList', { days: $('#range').value });
       orders = data.orders; settings = data.settings; cur = data.currency || '$';
       const newIds = orders.filter((o) => o.status === 'new').map((o) => o.id);
       if (seen) {
@@ -62,6 +87,7 @@
       seen = new Set([...(seen || []), ...orders.map((o) => o.id)]);
       render();
     } catch (e) { if (e.message !== 'auth') console.error(e); }
+    finally { busy = false; }
   }
 
   let flashTimer = null;
@@ -127,22 +153,27 @@
     if (b) {
       if (b.dataset.status === 'cancelled' && !confirm('Cancel this order?')) return;
       b.disabled = true;
-      try { await api('/api/admin/orders/' + b.dataset.id, { method: 'PATCH', body: JSON.stringify({ status: b.dataset.status }) }); }
-      catch (err) { alert(err.message); }
+      try { await api('setStatus', { id: b.dataset.id, status: b.dataset.status }); }
+      catch (err) { if (err.message !== 'auth') alert(err.message); }
       refresh();
     }
   });
   $('#accepting').onchange = async (e) => {
-    settings = await api('/api/admin/settings', { method: 'PATCH', body: JSON.stringify({ acceptingOrders: e.target.checked }) });
+    settings = await api('setSettings', { acceptingOrders: e.target.checked });
     render();
   };
   $('#soldOut').onchange = async () => {
     const ids = [...document.querySelectorAll('#soldOut input:checked')].map((i) => i.value);
-    settings = await api('/api/admin/settings', { method: 'PATCH', body: JSON.stringify({ soldOut: ids }) });
+    settings = await api('setSettings', { soldOut: ids });
   };
   $('#range').onchange = refresh;
 
-  api('/api/admin/menu').then((m) => { menu = m; render(); });
-  refresh();
-  setInterval(refresh, 5000);
+  fetch('menu.json', { cache: 'no-cache' }).then((r) => r.json()).then((m) => { menu = m; render(); });
+  let timer = null;
+  function start() {
+    refresh();
+    clearInterval(timer);
+    timer = setInterval(refresh, 10000);
+  }
+  if (password) start(); else askLogin('');
 })();
